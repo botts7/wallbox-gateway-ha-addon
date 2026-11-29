@@ -38,14 +38,17 @@
     <p>The <strong>Wallbox Gateway</strong> integration is installed but too old
        for this Add-on — it doesn't yet expose the config services the Charge
        Assistant needs. Update it to <strong>v<span id="ca-min-version">0.18.0</span>
-       or newer</strong> in HACS (enable pre-release if you don't see it), then
-       reload. (Detail: <span id="ca-outdated-detail">—</span>)</p>
+       or newer</strong> in Settings &rarr; Marketplace (or HACS on Home Assistant
+       2026.10 and older). If that version is a beta, turn on the integration's
+       Pre-release switch (or "Show beta versions" in HACS). Then restart Home
+       Assistant. (Detail: <span id="ca-outdated-detail">—</span>)</p>
   </section>
 
   <section id="ca-no-integration" class="card warn" hidden>
     <h2>Wallbox Gateway integration not found</h2>
-    <p>Add the <strong>Wallbox Gateway</strong> integration in Home Assistant
-       (Settings &rarr; Devices &amp; Services) first. The Charge Assistant runs
+    <p>Install the <strong>Wallbox Gateway</strong> integration (Settings &rarr;
+       Marketplace, or HACS on Home Assistant 2026.10 and older) and add it under
+       Settings &rarr; Devices &amp; Services first. The Charge Assistant runs
        inside the integration; this page just configures it.</p>
   </section>
 

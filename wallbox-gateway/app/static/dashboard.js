@@ -361,10 +361,12 @@ const HERO_STATES_ZENTRI = {
 
 // ---- Power Flow card (matches the gateway's own dashboard) ----
 // Grid -> Charger -> Vehicle. cp = charging power (vehicle kW), house =
-// grid kW, conn = car connected (status-code derived, mirrors firmware
-// carConnected()). The Vehicle node swaps to "Plug in" when not connected.
+// grid kW, conn = car connected (the gateway's own car_connected flag, else
+// status-code derived, mirroring firmware carConnected(); 15 = OCPP
+// "Finishing", cable still in). The Vehicle node swaps to "Plug in" when not
+// connected.
 const _pf = { cp: null, en: null, conn: null, house: null, surplus: null, green: null, grid: null };
-function carConn(st) { return [1, 2, 3, 4, 5, 8, 10, 11, 12, 13, 18].indexOf(st) !== -1; }
+function carConn(st) { return [1, 2, 3, 4, 5, 8, 10, 11, 12, 13, 15, 18].indexOf(st) !== -1; }
 function pfAnimate(el, on, kw) {
   if (!el) return;
   if (on) {
@@ -621,7 +623,12 @@ async function refresh() {
     setStatus(stateCode, schedulePaused, zentri);
     _pf.cp = kw;
     _pf.en = (typeof st.en === 'number') ? st.en : null;
-    _pf.conn = (typeof stateCode === 'number') ? carConn(stateCode) : null;
+    // Prefer the gateway's flag (per-model, locked-with-car aware). It is null
+    // until the gateway's first status poll after a boot (fw #93); then and on
+    // older firmware without it, derive from the status code.
+    const flag = status.ok && status.body ? status.body.car_connected : undefined;
+    _pf.conn = (typeof flag === 'boolean') ? flag
+             : (typeof stateCode === 'number') ? carConn(stateCode) : null;
     pfRender();
     setText('stat-energy', sessionKwh != null ? sessionKwh.toFixed(2) : '--');
     setText('stat-maxcur', maxCur != null ? maxCur : '--');
