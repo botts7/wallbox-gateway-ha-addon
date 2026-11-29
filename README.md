@@ -30,13 +30,14 @@ peak. Cost stays accurate as your rates change over time.
 
 The Add-on is a **sidebar panel only — it creates no HA entities**,
 so it never duplicates anything, even alongside MQTT discovery or the
-HACS Integration. It uses Home Assistant's API only to read and save the
+Wallbox Gateway integration. It uses Home Assistant's API only to read and save the
 integration's Charge Assistant settings and to list the solar forecast
 integrations you have installed. Your
 existing entities keep working as before. This is for HAOS / HA
 Supervised users who want a panel for the gateway without leaving
 Home Assistant. (Entities still come from MQTT discovery *or* the
-HACS Integration — pick one of those, not both.)
+Wallbox Gateway integration, installed from the Marketplace or HACS. Pick
+one of those, not both.)
 
 ## Release history
 
@@ -87,7 +88,11 @@ HACS Integration — pick one of those, not both.)
 
 ## Installation
 
-1. In Home Assistant, go to **Settings → Add-ons → Add-on Store**.
+Home Assistant calls add-ons **apps** since 2026.2. The steps are the same;
+only the names differ on older versions.
+
+1. In Home Assistant, go to **Settings → Apps → App store** (on HA 2026.1
+   and older: **Settings → Add-ons → Add-on Store**).
 2. Open the three-dot menu (⋮) and choose **Repositories**.
 3. Paste this repo's URL:
    ```
@@ -103,7 +108,7 @@ HACS Integration — pick one of those, not both.)
 
 ## Compatibility
 
-- Home Assistant OS or HA Supervised. Add-ons don't run on the
+- Home Assistant OS or HA Supervised. Apps (add-ons) don't run on the
   HA Container or Core installs.
 - Gateway firmware **v3.0.0 or newer** (`/api/health` and the
   diagnostic endpoints landed in 3.0). The schedule-aware cost /
@@ -121,8 +126,14 @@ services that were added in specific versions:
 | Add-on | Needs integration | Notes |
 |-------:|:------------------|:------|
 | **≥ 0.58.0** | **≥ 0.38.0** | Solar plan, home schedule, inverter size and solar cap fields. Older integrations ignore them. |
-| **≥ 0.40.0** | **≥ 0.18.0** | Charge Assistant config bridge (`get_config`/`set_config`) is on the HACS **default** channel from 0.18.0. Multiple gateways from one Add-on. |
-| 0.23.0 – 0.39.x | 0.17.0b4 (beta) | Bridge was **beta-only** — needed "show beta versions" in HACS. |
+| **≥ 0.40.0** | **≥ 0.18.0** | Charge Assistant config bridge (`get_config`/`set_config`) is in stable integration releases from 0.18.0. Multiple gateways from one Add-on. |
+| 0.23.0 – 0.39.x | 0.17.0b4 (beta) | Bridge was **beta-only** (needed beta versions turned on in HACS). |
+
+The integration installs from **Settings → Marketplace** on Home Assistant
+2026.11 and newer, or from HACS on older versions. For a beta integration
+release, turn on its **Pre-release** switch (Settings → Devices & Services →
+Marketplace → the integration's device), or in HACS use **Redownload** with
+**Show beta versions**.
 
 If the Add-on finds an integration older than its required floor, the Charge
 Assistant page tells you which version to update to (rather than a generic
@@ -136,7 +147,7 @@ them on a matched set avoids blank fields / "unavailable" surprises:
 | Component | Minimum | Depends on |
 |-----------|-----------|------------|
 | **Gateway firmware** | v3.2.0-beta.8+ | — (talks to the charger over BLE) |
-| **Integration** (HACS) | 0.18.0+ | firmware ≥ 3.0.0 for its entities |
+| **Integration** (Marketplace or HACS) | 0.18.0+ | firmware ≥ 3.0.0 for its entities |
 | **Add-on** | 0.41.0+ | integration ≥ 0.18.0 · firmware ≥ 3.0.0 |
 
 Tested together: **firmware v3.2.24 · integration 0.38.0 · add-on 0.58.0**.
