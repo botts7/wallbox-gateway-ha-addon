@@ -4,6 +4,17 @@ All notable changes to the Wallbox BLE Gateway HA Add-on.
 
 Format based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [Unreleased]
+
+### Fixed
+- **Power Flow card shows the plug state the gateway reports.** It now uses
+  the gateway's own "car connected" flag (right on every charger model,
+  including locked with a car in), and falls back to the status code on
+  older firmware. That fallback now counts OCPP "Finishing" (session over,
+  cable still in) as plugged in. Straight after a gateway reboot the flag
+  is unknown until its first status poll (firmware #93), and the card waits
+  rather than showing "Plug in".
+
 ## [0.58.1] - 2026-11-25
 
 ### Added
