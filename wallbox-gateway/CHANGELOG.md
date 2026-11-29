@@ -4,7 +4,7 @@ All notable changes to the Wallbox BLE Gateway HA Add-on.
 
 Format based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
-## [Unreleased]
+## [0.58.2] - 2026-11-29
 
 ### Changed
 - **Marketplace and apps wording.** The "integration too old" and
