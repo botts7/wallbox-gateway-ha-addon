@@ -115,6 +115,9 @@
   };
   // Checkboxes that default to on when the setting has never been saved.
   const CHECKS_DEFAULT_ON = new Set(["balance_remind"]);
+  // Fields shown with the integration's default when never saved (a select
+  // set to an unknown value would otherwise show blank).
+  const FIELD_DEFAULTS = { balance_mode: "any", balance_finish: "cheap" };
   const NUM_KEYS = new Set([
     "lead_hours", "tariff_below", "solar_remind_kw", "skip_above_pct", "soc_max_age_min",
     "scheduled_within_h", "escalate_min", "target_soc_pct", "battery_kwh",
@@ -806,7 +809,7 @@
     Object.entries(FIELDS).forEach(([fid, key]) => {
       const el = $(fid);
       if (!el) return;
-      const v = ca[key];
+      const v = ca[key] == null ? FIELD_DEFAULTS[key] : ca[key];
       el.value = v == null ? "" : v;
     });
     // checkboxes
