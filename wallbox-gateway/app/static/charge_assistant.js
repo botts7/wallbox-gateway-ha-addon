@@ -49,6 +49,9 @@
     // target — hand back to native solar + periodic battery balance
     balance_target_pct: "balance_target_pct",
     balance_interval_days: "balance_interval_days",
+    balance_mode: "balance_mode",
+    balance_start_pct: "balance_start_pct",
+    balance_finish: "balance_finish",
     // target — commute-based adaptive target (learn daily use)
     commute_reserve_pct: "commute_reserve_pct",
     commute_margin_pct: "commute_margin_pct",
@@ -102,6 +105,7 @@
     target_autostart: "target_autostart",
     handback_solar: "handback_solar",
     balance_enabled: "balance_enabled",
+    balance_remind: "balance_remind",
     cheapest_window: "cheapest_window",
     solar_dynamic: "solar_dynamic",
     grid_export_negative: "grid_export_negative",
@@ -109,13 +113,15 @@
     solar_use_native: "solar_use_native",
     solar_use_native_ss: "solar_use_native",
   };
+  // Checkboxes that default to on when the setting has never been saved.
+  const CHECKS_DEFAULT_ON = new Set(["balance_remind"]);
   const NUM_KEYS = new Set([
     "lead_hours", "tariff_below", "solar_remind_kw", "skip_above_pct", "soc_max_age_min",
     "scheduled_within_h", "escalate_min", "target_soc_pct", "battery_kwh",
     "charge_power_kw", "surplus_start", "surplus_stop", "surplus_debounce_min",
     "min_current_a", "max_current_a", "supply_voltage", "supply_phases",
     "load_limit_w", "trip_target_pct", "price_cap", "skip_night_above_pct", "solar_cap_pct", "solar_max_soc",
-    "balance_target_pct", "balance_interval_days",
+    "balance_target_pct", "balance_interval_days", "balance_start_pct",
     "commute_reserve_pct", "commute_margin_pct", "commute_cover_days",
     "commute_window_days", "commute_efficiency",
   ]);
@@ -133,6 +139,7 @@
       "soc_entity", "target_soc_pct", "target_autostart", "departure_time",
       "battery_kwh", "charge_power_kw", "handback_solar", "solar_cap_pct",
       "balance_enabled", "balance_target_pct", "balance_interval_days",
+      "balance_mode", "balance_start_pct", "balance_finish", "balance_remind",
       "cheapest_window", "price_entity",
       "trip_target_pct", "trip_until", "price_cap", "skip_night_above_pct", "skip_night_days",
       "notify_service",
@@ -805,7 +812,8 @@
     // checkboxes
     Object.entries(CHECKS).forEach(([fid, key]) => {
       const el = $(fid);
-      if (el) el.checked = !!ca[key];
+      // A few settings are on unless turned off (the integration's default).
+      if (el) el.checked = (key in ca) ? !!ca[key] : CHECKS_DEFAULT_ON.has(key);
     });
     // nights the overnight grid charge may be skipped (night_skip in the integration)
     const nights = Array.isArray(ca.skip_night_days) ? ca.skip_night_days : [];
@@ -1281,6 +1289,9 @@
   function toggleBalance() {
     const w = $("balance-wrap");
     if (w && $("balance_enabled")) w.hidden = !$("balance_enabled").checked;
+    // Start level and reminder only apply to a balance that starts low.
+    const low = $("balance-low-wrap");
+    if (low && $("balance_mode")) low.hidden = $("balance_mode").value !== "from_low";
   }
 
   function toggleCommuteSource() {
@@ -1809,6 +1820,7 @@
     $("cheapest_window").addEventListener("change", () => { toggleCheapest(); updateSummary(); });
     $("commute_enabled").addEventListener("change", () => { toggleCommute(); updateSummary(); });
     if ($("balance_enabled")) $("balance_enabled").addEventListener("change", () => { toggleBalance(); updateSummary(); });
+    if ($("balance_mode")) $("balance_mode").addEventListener("change", () => { toggleBalance(); updateSummary(); });
     if ($("solar_plan")) $("solar_plan").addEventListener("change", () => { toggleSolarPlan(); updateSummary(); });
     if ($("topup_wait_cheap")) $("topup_wait_cheap").addEventListener("change", () => {
       $("topup-wait-wrap").hidden = !$("topup_wait_cheap").checked;
