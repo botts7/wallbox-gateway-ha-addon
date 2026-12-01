@@ -4,6 +4,19 @@ All notable changes to the Wallbox BLE Gateway HA Add-on.
 
 Format based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [Unreleased]
+
+### Added
+- **Battery balance options** on the Charge Assistant page (needs the
+  integration's next release):
+  - **Balance type:** *Top up from any level* (as before) or *From low* (for
+    example BYD: about 30% to 100%), which waits for a night you plug in at or
+    below the start level.
+  - **Start at or below** (default 30%) and a **reminder** when a balance is
+    overdue, shown for *From low*.
+  - **How to finish:** *Cheap hours and solar* or *Finish overnight* (may
+    start before the cheap window).
+
 ## [0.58.2] - 2026-11-29
 
 ### Changed

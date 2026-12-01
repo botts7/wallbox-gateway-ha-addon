@@ -500,8 +500,36 @@
               <div class="ca-input-suffix"><input type="number" id="balance_interval_days" min="1" max="90" step="1" placeholder="7"><span>days</span></div>
             </div>
           </div>
+          <div class="ca-row">
+            <div class="ca-field">
+              <label>Balance type</label>
+              <select id="balance_mode">
+                <option value="any">Top up from any level</option>
+                <option value="from_low">From low (e.g. BYD: about 30% to 100%)</option>
+              </select>
+            </div>
+            <div class="ca-field">
+              <label>How to finish</label>
+              <select id="balance_finish">
+                <option value="cheap">Cheap hours and solar (can take a few nights)</option>
+                <option value="overnight">Finish overnight (may start before the cheap window)</option>
+              </select>
+            </div>
+          </div>
+          <div id="balance-low-wrap" hidden>
+            <div class="ca-row">
+              <div class="ca-field">
+                <label>Start at or below</label>
+                <div class="ca-input-suffix"><input type="number" id="balance_start_pct" min="5" max="90" step="1" placeholder="30"><span>%</span></div>
+              </div>
+            </div>
+            <label class="ca-check"><input type="checkbox" id="balance_remind"> <span>Remind me when a balance is overdue (no low night for twice the interval)</span></label>
+          </div>
           <div class="ca-hint">The clock starts when you enable this, so the first
-             balance lands one interval later (no surprise full charge the first night).</div>
+             balance lands one interval later (no surprise full charge the first night).
+             <em>From low</em> waits for a night you plug in at or below the start level,
+             then keeps going until the balance level is reached (up to 3 days).
+             <em>Finish overnight</em> can use some dearer hours before the cheap window.</div>
         </div>
       </div>
     </section>
