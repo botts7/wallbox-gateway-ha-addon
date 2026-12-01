@@ -4,7 +4,7 @@ All notable changes to the Wallbox BLE Gateway HA Add-on.
 
 Format based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
-## [Unreleased]
+## [0.58.3] - 2026-12-01
 
 ### Added
 - **Battery balance options** on the Charge Assistant page (needs the
