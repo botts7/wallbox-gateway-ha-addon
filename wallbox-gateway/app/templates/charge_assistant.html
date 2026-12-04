@@ -1101,6 +1101,20 @@
             <label>Finish before the window ends by</label>
             <div class="ca-input-suffix"><input type="number" id="window_finish_buffer_min" min="0" max="180" step="5" placeholder="30"><span>min</span></div>
           </div>
+          <div class="ca-row">
+            <div class="ca-field">
+              <label>When to charge in the window</label>
+              <select id="window_timing">
+                <option value="late">As late as possible (finish at the end)</option>
+                <option value="middle">Centred in the window</option>
+                <option value="early">As early as possible (start when it opens)</option>
+              </select>
+            </div>
+            <div class="ca-field">
+              <label>Stay inside the window edges by</label>
+              <div class="ca-input-suffix"><input type="number" id="window_edge_margin_min" min="0" max="30" step="1" placeholder="3"><span>min</span></div>
+            </div>
+          </div>
           <label class="ca-check"><input type="checkbox" id="window_overrun"> <span>Keep charging past the window until the target is reached</span></label>
           <label class="ca-check"><input type="checkbox" id="window_prestart"> <span>Start before the window if needed to be ready by departure</span></label>
           <label class="ca-check"><input type="checkbox" id="window_cost_warn"> <span>Notify me when a charge runs outside the window</span></label>
