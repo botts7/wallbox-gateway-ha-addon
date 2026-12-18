@@ -248,12 +248,98 @@ function exportSavingsFeedback() {
 // ca_summary module. Best-effort: hidden if the bridge or integration isn't
 // available (Container/Core installs, or the integration not added yet).
 let _asstNames = null;   // entity_id -> friendly name, fetched once
+// Optional car SOC on the Energy Flow vehicle node: the Charge Assistant's own
+// SOC sensor (the flat one, or the first car's in a multi-car setup). No
+// sensor set -> the node just says "Vehicle", as before.
+let _carSocEntity = null;
+function carSocEntity(ca) {
+  if (ca && ca.soc_entity) return ca.soc_entity;
+  const car = (ca && Array.isArray(ca.cars)) ? ca.cars.find((c) => c && c.soc_entity) : null;
+  return car ? car.soc_entity : null;
+}
+async function loadCarSoc() {
+  if (!_carSocEntity) { _pf.soc = null; pfRender(); return; }
+  const r = await fetchJSON('api/ha/value?entity_id=' + encodeURIComponent(_carSocEntity));
+  const v = (r.ok && r.body) ? parseFloat(r.body.state) : NaN;
+  _pf.soc = (Number.isFinite(v) && v >= 0 && v <= 100) ? v : null;
+  pfRender();
+}
+// One-off battery balance buttons. The integration sends the plan (start,
+// finish, "keeps going until full") as a notification, so the toast only
+// confirms the request went through.
+async function requestBalance(mode, el) {
+  const label = { tonight: 'Balance tonight', now: 'Balance now', cancel: 'Cancel balance' }[mode];
+  if (mode === 'now' && !confirm('Start charging to full now, outside your cheap window?')) return;
+  if (el) el.disabled = true;
+  try {
+    const r = await fetchJSON('api/ha/balance', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ mode }),
+    });
+    if (r.ok) {
+      showToast(mode === 'cancel' ? 'Balance cancelled' : label + ': requested, check your phone for the plan', 'ok');
+    } else {
+      showToast(label + ' failed: ' + ((r.body && r.body.detail) || 'error'), 'err');
+    }
+  } finally {
+    if (el) el.disabled = false;
+  }
+}
+document.addEventListener('click', (ev) => {
+  const b = ev.target.closest && ev.target.closest('[data-balance]');
+  if (b) requestBalance(b.getAttribute('data-balance'), b);
+});
+
+// Car use (Normal / Home more / Away): the integration's set_car_use. It sends
+// what changes as a notification; the card shows the mode in force.
+const CAR_USE_NAMES = { normal: 'Normal', home: 'Home more', away: 'Away' };
+function renderCarUse(st) {
+  const box = $('assistant-caruse');
+  if (!box) return;
+  if (!st || !st.found) { box.hidden = true; return; }
+  box.querySelectorAll('[data-caruse]').forEach((b) => {
+    b.classList.toggle('asst-btn-on', b.getAttribute('data-caruse') === st.mode);
+  });
+  setText('caruse-state', st.label ? 'Now: ' + st.label : '');
+  box.hidden = false;
+}
+async function loadCarUse() {
+  const r = await fetchJSON('api/ha/car_use');
+  renderCarUse(r.ok ? r.body : null);
+}
+async function setCarUse(mode, el) {
+  const untilEl = $('caruse-until');
+  const until = (mode !== 'normal' && untilEl && untilEl.value) ? untilEl.value : null;
+  if (el) el.disabled = true;
+  try {
+    const r = await fetchJSON('api/ha/car_use', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ mode, until }),
+    });
+    if (r.ok) {
+      showToast('Car use: ' + CAR_USE_NAMES[mode] + (until ? ' until ' + until : ''), 'ok');
+      if (untilEl) untilEl.value = '';
+      await loadCarUse();
+    } else {
+      showToast('Car use failed: ' + ((r.body && (r.body.detail || r.body.error)) || 'error'), 'err');
+    }
+  } finally {
+    if (el) el.disabled = false;
+  }
+}
+document.addEventListener('click', (ev) => {
+  const b = ev.target.closest && ev.target.closest('[data-caruse]');
+  if (b) setCarUse(b.getAttribute('data-caruse'), b);
+});
+
 async function loadAssistantCard() {
   const card = $('assistant-card');
   if (!card) return;
   const cfgR = await fetchJSON('api/ha/config');
   if (!cfgR.ok || !cfgR.body || !cfgR.body.found) { card.hidden = true; return; }
   const ca = (cfgR.body.options || {}).charge_assistant || { mode: 'off' };
+  _carSocEntity = carSocEntity(ca);
+  loadCarSoc();
 
   // Resolve entity ids to friendly names once (so the summary reads nicely).
   if (_asstNames == null) {
@@ -273,6 +359,15 @@ async function loadAssistantCard() {
   if (badge) badge.className = 'asst-badge asst-' + mode;
   const btn = $('assistant-edit');
   if (btn) btn.textContent = (mode === 'off') ? 'Set up assistant →' : 'Edit setup →';
+  // One-off battery balance: Target mode only (the integration runs it).
+  const bal = $('assistant-balance');
+  if (bal) {
+    bal.hidden = (mode !== 'target_soc');
+    const lbl = bal.querySelector('.asst-balance-label');
+    if (lbl) lbl.textContent = 'Battery balance to ' + (ca.balance_target_pct || 100) + '%';
+  }
+  // Car use: the modes it changes (target, floor, balance, solar plan).
+  if (mode === 'target_soc' || mode === 'smart_solar') loadCarUse(); else renderCarUse(null);
   card.hidden = false;
 }
 
@@ -365,7 +460,7 @@ const HERO_STATES_ZENTRI = {
 // status-code derived, mirroring firmware carConnected(); 15 = OCPP
 // "Finishing", cable still in). The Vehicle node swaps to "Plug in" when not
 // connected.
-const _pf = { cp: null, en: null, conn: null, house: null, surplus: null, green: null, grid: null };
+const _pf = { cp: null, en: null, conn: null, house: null, surplus: null, green: null, grid: null, soc: null };
 function carConn(st) { return [1, 2, 3, 4, 5, 8, 10, 11, 12, 13, 15, 18].indexOf(st) !== -1; }
 function pfAnimate(el, on, kw) {
   if (!el) return;
@@ -381,19 +476,31 @@ function pfAnimate(el, on, kw) {
 function pfRender() {
   const cp = _pf.cp, h = _pf.house, sp = _pf.surplus;
   const kw = (v) => (typeof v === 'number') ? v.toFixed(2) + ' kW' : '--';
-  setText('pf-solar-kwh', kw(sp));                                       // live solar surplus
-  setText('pf-grid-kwh', kw(typeof h === 'number' ? Math.max(0, h / 1000) : null));   // live grid IMPORT (>=0; export = surplus, shown on Solar)
+  const charging = (typeof cp === 'number' && cp > 0.05);
+  // Live split of the car's draw (fw discussion #10), shown like the Wallbox
+  // app: while charging, Solar = solar INTO the car and Grid = grid INTO the
+  // car. Surplus is the solar AVAILABLE incl. what the car already takes, so
+  // solar covers up to it and the grid the rest (same rule as the gateway and
+  // the integration's power_split). Not charging: Solar = surplus available,
+  // Grid = live house import.
+  const avail = Math.max(0, sp || 0);
+  const solarKw = charging ? Math.min(cp, avail) : 0;
+  const gridKw = charging ? Math.max(0, cp - avail) : 0;
+  setText('pf-solar-kwh', charging ? kw(solarKw) : kw(sp));
+  setText('pf-grid-kwh', charging ? kw(gridKw) : kw(typeof h === 'number' ? Math.max(0, h / 1000) : null));
   setText('pf-car-kwh', kw(cp));                                         // live charge power
+  // Battery level always; when the car isn't plugged in the label says so,
+  // or "Vehicle 96%" next to "Plug in" read as connected (13 Dec 2026).
+  const socTxt = (typeof _pf.soc === 'number') ? ' ' + Math.round(_pf.soc) + '%' : '';
+  setText('pf-car-label', (_pf.conn === false ? 'Unplugged' : 'Vehicle') + socTxt);
+  setText('pf-session-label', _pf.conn === false ? 'Not plugged in' : 'Since plugged in');
+  setText('pf-live', '');
   // Footer: cumulative since-plugged-in split — solar USED (green) vs grid.
   const gp = _pf.green, grp = _pf.grid;
-  setText('pf-session', (typeof gp === 'number' || typeof grp === 'number')
+  setText('pf-session', (_pf.conn !== false && (typeof gp === 'number' || typeof grp === 'number'))
     ? '☀️ ' + (gp || 0).toFixed(2) + '  🔌 ' + (grp || 0).toFixed(2) + ' kWh' : '--');
-  const charging = (typeof cp === 'number' && cp > 0.05);
-  setText('pf-live', '');
-  // Approximate the live split from solar surplus: solar covers up to its
-  // available kW, grid makes up the remainder. Lines flow only while charging.
-  const hasSolar = charging && (sp || 0) > 0.05;
-  let hasGrid = charging && ((cp || 0) - (sp || 0) > 0.05);
+  const hasSolar = solarKw > 0.05;
+  let hasGrid = gridKw > 0.05;
   if (charging && !hasSolar && !hasGrid) hasGrid = true;
   const sl = $('pf-solar-line'), gl = $('pf-grid-line');
   if (sl) sl.style.opacity = hasSolar ? '1' : '0';
@@ -1176,3 +1283,4 @@ initSavingsUI();
 // it reflects edits made on the Assistant page without a manual refresh.
 setTimeout(loadAssistantCard, 1500);
 setInterval(loadAssistantCard, 300_000);
+setInterval(loadCarSoc, 60_000);   // car SOC on the vehicle node, if a sensor is set

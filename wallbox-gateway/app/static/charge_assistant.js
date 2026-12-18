@@ -1246,6 +1246,7 @@
     if (!$("solar_plan")) return;
     $("solar_plan").value = ca.solar_plan || "off";
     if ($("critical_floor_pct")) $("critical_floor_pct").value = ca.critical_floor_pct == null ? "" : ca.critical_floor_pct;
+    if ($("home_reserve_pct")) $("home_reserve_pct").value = ca.home_reserve_pct == null ? "" : ca.home_reserve_pct;
     if ($("topup_wait_cheap")) {
       $("topup_wait_cheap").checked = !!ca.topup_wait_cheap;
       $("car_location_entity").value = ca.car_location_entity || "";
@@ -1274,6 +1275,10 @@
     // The critical level works with the plan off too, so it's saved either way.
     const crit = (($("critical_floor_pct") || {}).value || "").trim();
     if (crit !== "" && Number.isFinite(Number(crit))) ca.critical_floor_pct = Number(crit);
+    // Car use "Home more" reserve: also saved with the plan off (it lowers the
+    // commute reserve, which works without the plan).
+    const hres = (($("home_reserve_pct") || {}).value || "").trim();
+    if (hres !== "" && Number.isFinite(Number(hres))) ca.home_reserve_pct = Number(hres);
     if ($("topup_wait_cheap") && $("topup_wait_cheap").checked) {
       ca.topup_wait_cheap = true;
       const le = $("car_location_entity").value; if (le) ca.car_location_entity = le;

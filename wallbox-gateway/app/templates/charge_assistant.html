@@ -1154,6 +1154,11 @@
         <div class="ca-input-suffix"><input type="number" id="critical_floor_pct" min="1" max="99" step="1" placeholder="off"><span>%</span></div>
         <div class="ca-hint">Below this the car charges to it from the grid straight away, whatever the solar forecast. Above it, the morning floor waits for the sun when today's forecast will get there. Empty = off.</div>
       </div>
+      <div class="ca-field">
+        <label>Home reserve (Car use: Home more)</label>
+        <div class="ca-input-suffix"><input type="number" id="home_reserve_pct" min="10" max="90" step="1" placeholder="30"><span>%</span></div>
+        <div class="ca-hint">When you set Car use to Home more (leave, working from home), the commute reserve and the morning floor drop to this, so nights only charge what the sun won't. Set Car use on the dashboard card or with the Car use control in Home Assistant. Empty = 30%.</div>
+      </div>
       <label class="ca-check"><input type="checkbox" id="topup_wait_cheap"> <span>Wait for cheap hours: a critical or floor top-up waits for the cheap window, unless the car is likely to be needed before it</span></label>
       <div class="ca-indent" id="topup-wait-wrap" hidden>
         <div class="ca-field">

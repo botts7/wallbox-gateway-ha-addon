@@ -157,6 +157,33 @@ def list_states(cfg: CoreConfig, timeout: float = 8.0) -> list[dict[str, Any]]:
     return out
 
 
+# Domains the dashboard may read one value from (car SOC on the hero).
+_VALUE_DOMAINS = ("sensor", "number", "input_number")
+
+
+def get_value(cfg: CoreConfig, entity_id: str, timeout: float = 6.0) -> dict[str, Any] | None:
+    """One entity's state + unit, for a user-picked value sensor (car SOC).
+
+    Only numeric-value domains are readable, so this can't be used to pull
+    arbitrary entities. None when the entity is missing.
+    """
+    _ensure(cfg)
+    domain = entity_id.split(".", 1)[0] if "." in entity_id else ""
+    if domain not in _VALUE_DOMAINS:
+        raise CoreError(f"not a value entity: {entity_id}")
+    try:
+        r = requests.get(f"{cfg.base_url}/states/{entity_id}",
+                         headers=_headers(cfg), timeout=timeout)
+    except requests.RequestException as e:
+        raise CoreUnavailable(str(e)) from e
+    if r.status_code == 404:
+        return None
+    r.raise_for_status()
+    s = r.json()
+    attrs = s.get("attributes") or {}
+    return {"state": s.get("state"), "unit": attrs.get("unit_of_measurement")}
+
+
 def list_notify_services(cfg: CoreConfig, timeout: float = 8.0) -> list[str]:
     """Return the user's `notify.*` services for the notify-target picker."""
     _ensure(cfg)
@@ -372,6 +399,73 @@ def set_config(
                 f"{MIN_INTEGRATION_VERSION} (no set_config service)."
             )
         raise CoreError(f"set_config HTTP {r.status_code}: {r.text[:200]}")
+
+
+def call_balance(cfg: CoreConfig, mode: str, timeout: float = 10.0) -> None:
+    """Fire wallbox_gateway.balance_charge (mode tonight | now | cancel): a
+    one-off battery balance through the Charge Assistant (integration 0.40+)."""
+    _ensure(cfg)
+    try:
+        r = requests.post(
+            f"{cfg.base_url}/services/{_INTEGRATION_DOMAIN}/balance_charge",
+            headers=_headers(cfg),
+            json={"mode": mode},
+            timeout=timeout,
+        )
+    except requests.RequestException as e:
+        raise CoreUnavailable(str(e)) from e
+    if r.status_code >= 400:
+        if _looks_like_missing_service(r.status_code, r.text):
+            raise IntegrationOutdated(
+                "Battery balance needs a newer Wallbox Gateway integration "
+                "(no balance_charge service). Update it in Settings > Marketplace "
+                "(or HACS on older Home Assistant).")
+        raise CoreError(f"balance_charge HTTP {r.status_code}: {r.text[:200]}")
+
+
+CAR_USE_MODES = ("normal", "home", "away")
+
+
+def get_car_use(cfg: CoreConfig, timeout: float = 8.0) -> dict[str, Any] | None:
+    """The integration's Car use select (select.*_car_use): mode, until and a
+    label. None when the integration doesn't have it (older than 0.40)."""
+    _ensure(cfg)
+    try:
+        r = requests.get(f"{cfg.base_url}/states", headers=_headers(cfg), timeout=timeout)
+    except requests.RequestException as e:
+        raise CoreUnavailable(str(e)) from e
+    r.raise_for_status()
+    for s in r.json():
+        eid = s.get("entity_id", "")
+        if (eid.startswith("select.") and eid.endswith("_car_use")
+                and s.get("state") in CAR_USE_MODES):
+            attrs = s.get("attributes") or {}
+            return {"entity_id": eid, "mode": s.get("state"),
+                    "until": attrs.get("until"), "label": attrs.get("label")}
+    return None
+
+
+def call_car_use(cfg: CoreConfig, mode: str, until: str | None = None,
+                 timeout: float = 10.0) -> None:
+    """Fire wallbox_gateway.set_car_use (normal | home | away, optional until
+    date). The integration sends what changes as a notification."""
+    _ensure(cfg)
+    body: dict[str, Any] = {"mode": mode}
+    if until:
+        body["until"] = until
+    try:
+        r = requests.post(
+            f"{cfg.base_url}/services/{_INTEGRATION_DOMAIN}/set_car_use",
+            headers=_headers(cfg), json=body, timeout=timeout)
+    except requests.RequestException as e:
+        raise CoreUnavailable(str(e)) from e
+    if r.status_code >= 400:
+        if _looks_like_missing_service(r.status_code, r.text):
+            raise IntegrationOutdated(
+                "Car use needs a newer Wallbox Gateway integration "
+                "(no set_car_use service). Update it in Settings > Marketplace "
+                "(or HACS on older Home Assistant).")
+        raise CoreError(f"set_car_use HTTP {r.status_code}: {r.text[:200]}")
 
 
 def call_test_reminder(cfg: CoreConfig, timeout: float = 10.0) -> None:
