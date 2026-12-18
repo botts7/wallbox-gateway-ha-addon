@@ -6,10 +6,24 @@ Format based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+## [0.59.0] - 2026-12-19
+
+Needs Wallbox Gateway integration 0.40.0 for the new settings. Update it in
+Settings > Marketplace (or HACS on Home Assistant 2026.10 and older).
+
 ### Added
+- **Find a setting:** a search box at the top of the Charge Assistant page.
+  Type part of a setting's name and jump to it, even inside a collapsed
+  section.
+- **Car use buttons** (Normal, Home more, Away, with an optional "until"
+  date) on the Charge Assistant card.
+- **Car use suggestions** toggle and a **routine zone** picker (such as Work)
+  on the Charge Assistant page.
 - **When to charge in the window** (as late as possible, centred, or as early
   as possible) and **stay inside the window edges by** N minutes (default 3),
-  on the Charging window card. Needs the integration's next release.
+  on the Charging window card.
+- A note under *Tap opens* explaining where tapping a notification goes when
+  it's left empty.
 
 ## [0.58.3] - 2026-12-01
 
