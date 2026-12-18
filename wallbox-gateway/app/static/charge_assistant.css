@@ -45,7 +45,7 @@
 /* ── Hero ──────────────────────────────────────────────────────── */
 .ca-hero {
   position: relative;
-  overflow: hidden;
+  overflow: visible;               /* the setting search drops down past it (no pseudo-elements to clip) */
   border: 1px solid var(--border, #2a2f3a);
   border-radius: var(--ca-radius);
   padding: 26px 24px 22px;
@@ -639,4 +639,38 @@
 .ca-card.ca-flash { animation: caFlashRing 1.1s ease; }
 @media (prefers-reduced-motion: reduce) {
   .ca-card.ca-flash { animation: none; border-color: var(--ca-accent); }
+}
+
+/* ── Find a setting (ca_search.js) ─────────────────────────────── */
+.ca-search { position: relative; margin-top: 18px; }
+.ca-hero:focus-within { z-index: 20; }
+.ca-search input[type="search"] {
+  width: 100%; box-sizing: border-box; padding: 11px 14px; font-size: 14px;
+  color: var(--text, #e6e8ec); background: var(--bg, #0f1218);
+  border: 1px solid var(--border, #2a2f3a); border-radius: var(--ca-radius-sm);
+}
+.ca-search input[type="search"]:focus { outline: none; border-color: var(--ca-accent); }
+.ca-search-results {
+  position: absolute; z-index: 30; left: 0; right: 0; top: calc(100% + 6px);
+  margin: 0; padding: 6px; list-style: none; max-height: 340px; overflow-y: auto;
+  background: var(--surface, #161a22); border: 1px solid var(--border, #2a2f3a);
+  border-radius: var(--ca-radius-sm); box-shadow: 0 12px 32px -8px rgba(0,0,0,.5);
+}
+.ca-sr { display: flex; flex-direction: column; padding: 8px 10px; border-radius: 8px; cursor: pointer; }
+.ca-sr + .ca-sr { margin-top: 2px; }
+.ca-sr:hover, .ca-sr.active { background: var(--elevated, #1b2029); }
+.ca-sr-label { font-size: 14px; color: var(--text, #e6e8ec); }
+.ca-sr-where { font-size: 12px; color: var(--text2, #94a3b8); margin-top: 2px; }
+.ca-sr-other .ca-sr-label { color: var(--text2, #94a3b8); }
+.ca-sr-none { padding: 8px 10px; font-size: 13px; color: var(--text2, #94a3b8); }
+.ca-search-note {
+  position: fixed; z-index: 40; left: 50%; top: 16px; transform: translateX(-50%);
+  max-width: min(560px, calc(100vw - 32px)); margin: 0; padding: 10px 14px;
+  font-size: 13px; color: var(--text, #e6e8ec); background: var(--surface, #161a22);
+  border: 1px solid var(--ca-accent); border-radius: var(--ca-radius-sm);
+  box-shadow: 0 12px 32px -8px rgba(0,0,0,.5);
+}
+.ca-sr-flash { animation: caFlashRing 1.4s ease; border-radius: 8px; }
+@media (prefers-reduced-motion: reduce) {
+  .ca-sr-flash { animation: none; outline: 2px solid var(--ca-accent); }
 }

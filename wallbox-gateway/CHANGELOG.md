@@ -4,6 +4,13 @@ All notable changes to the Wallbox BLE Gateway HA Add-on.
 
 Format based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [Unreleased]
+
+### Added
+- **When to charge in the window** (as late as possible, centred, or as early
+  as possible) and **stay inside the window edges by** N minutes (default 3),
+  on the Charging window card. Needs the integration's next release.
+
 ## [0.58.3] - 2026-12-01
 
 ### Added

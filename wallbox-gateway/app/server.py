@@ -13,6 +13,7 @@ from __future__ import annotations
 
 import json
 import logging
+import re
 from typing import Tuple
 from urllib.parse import quote
 
@@ -556,6 +557,20 @@ def api_ha_states():
         return jsonify(body), code
 
 
+@app.route("/api/ha/value")
+def api_ha_value():
+    """One numeric entity's value (the Charge Assistant's car SOC sensor, shown
+    on the Energy Flow vehicle node). Best-effort: {} when unavailable."""
+    eid = (request.args.get("entity_id") or "").strip()
+    if not eid:
+        return jsonify({})
+    cfg = ha_bridge.config_from_env()
+    try:
+        return jsonify(ha_bridge.get_value(cfg, eid) or {})
+    except Exception:
+        return jsonify({})
+
+
 @app.route("/api/ha/solar_forecast_entries")
 def api_ha_solar_forecast_entries():
     """Installed solar forecast integrations (for the solar plan settings)."""
@@ -593,6 +608,48 @@ def api_ha_get_config():
     host = (request.args.get("host") or "").strip() or None
     try:
         return jsonify(ha_bridge.get_config(cfg, host=host))
+    except Exception as e:
+        body, code = _ha_error(e)
+        return jsonify(body), code
+
+
+@app.route("/api/ha/balance", methods=["POST"])
+def api_ha_balance():
+    """One-off battery balance: {"mode": "tonight" | "now" | "cancel"}. The
+    integration sends the plan as a notification."""
+    mode = ((request.get_json(silent=True) or {}).get("mode") or "").strip()
+    if mode not in ("tonight", "now", "cancel"):
+        return jsonify({"error": "bad_mode"}), 400
+    cfg = ha_bridge.config_from_env()
+    try:
+        ha_bridge.call_balance(cfg, mode)
+        return jsonify({"ok": True})
+    except Exception as e:
+        body, code = _ha_error(e)
+        return jsonify(body), code
+
+
+@app.route("/api/ha/car_use", methods=["GET", "POST"])
+def api_ha_car_use():
+    """Car use (Normal / Home more / Away). GET: the current mode, or
+    {"found": false} on an integration without it. POST {"mode", "until"?}."""
+    cfg = ha_bridge.config_from_env()
+    if request.method == "GET":
+        try:
+            st = ha_bridge.get_car_use(cfg)
+        except Exception:
+            return jsonify({"found": False})
+        return jsonify({"found": True, **st} if st else {"found": False})
+    data = request.get_json(silent=True) or {}
+    mode = str(data.get("mode") or "").strip()
+    until = str(data.get("until") or "").strip() or None
+    if mode not in ha_bridge.CAR_USE_MODES:
+        return jsonify({"error": "bad_mode"}), 400
+    if until is not None and not re.fullmatch(r"\d{4}-\d{2}-\d{2}", until):
+        return jsonify({"error": "bad_until"}), 400
+    try:
+        ha_bridge.call_car_use(cfg, mode, until if mode != "normal" else None)
+        return jsonify({"ok": True})
     except Exception as e:
         body, code = _ha_error(e)
         return jsonify(body), code

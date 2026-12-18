@@ -605,6 +605,8 @@
     window_start: "Start of the cheap window (local time). Can be later than the end to cross midnight.",
     window_end: "End of the cheap window (local time).",
     window_finish_buffer_min: "Plan to finish this many minutes before the window ends (default 30), so a late start or a slower real charge rate still lands inside the cheap window.",
+    window_timing: "Where the charge sits in the window. As late as possible finishes at the end; centred leaves slack both sides; as early as possible starts when the window opens, so a car that charges slower than planned still finishes.",
+    window_edge_margin_min: "Start and stop this many minutes inside the window (default 3), so a start or stop never lands on the tariff boundary if your provider logs in 5 or 15 minute blocks.",
     window_overrun: "If the target isn't reached by the window end, keep charging past it until it is.",
     window_prestart: "If a departure is set and the cheap window is too short, start before it so you're still ready in time.",
     window_cost_warn: "Send a notification whenever a charge runs outside the cheap window (a pricier period), so you can stop it if you'd rather wait.",
@@ -863,6 +865,12 @@
     // Finish buffer before the window end (integration 0.37.5+; empty = 30 min).
     if ($("window_finish_buffer_min")) {
       $("window_finish_buffer_min").value = ca.window_finish_buffer_min == null ? "" : ca.window_finish_buffer_min;
+    }
+    // Where the charge sits in the window, and the edge margin (integration
+    // 0.39.1+; default late / 3 min).
+    if ($("window_timing")) $("window_timing").value = ca.window_timing || "late";
+    if ($("window_edge_margin_min")) {
+      $("window_edge_margin_min").value = ca.window_edge_margin_min == null ? "" : ca.window_edge_margin_min;
     }
     Object.entries(WINDOW_CHECKS).forEach(([fid, key]) => {
       const el = $(fid); if (el) el.checked = !!ca[key];
@@ -1238,6 +1246,9 @@
     if (!$("solar_plan")) return;
     $("solar_plan").value = ca.solar_plan || "off";
     if ($("critical_floor_pct")) $("critical_floor_pct").value = ca.critical_floor_pct == null ? "" : ca.critical_floor_pct;
+    if ($("home_reserve_pct")) $("home_reserve_pct").value = ca.home_reserve_pct == null ? "" : ca.home_reserve_pct;
+    if ($("car_use_suggest")) $("car_use_suggest").checked = ca.car_use_suggest !== false;   // default on
+    if ($("routine_zone")) $("routine_zone").value = (Array.isArray(ca.routine_zones) && ca.routine_zones[0]) || "";
     if ($("topup_wait_cheap")) {
       $("topup_wait_cheap").checked = !!ca.topup_wait_cheap;
       $("car_location_entity").value = ca.car_location_entity || "";
@@ -1266,9 +1277,17 @@
     // The critical level works with the plan off too, so it's saved either way.
     const crit = (($("critical_floor_pct") || {}).value || "").trim();
     if (crit !== "" && Number.isFinite(Number(crit))) ca.critical_floor_pct = Number(crit);
+    // Car use "Home more" reserve: also saved with the plan off (it lowers the
+    // commute reserve, which works without the plan).
+    const hres = (($("home_reserve_pct") || {}).value || "").trim();
+    if (hres !== "" && Number.isFinite(Number(hres))) ca.home_reserve_pct = Number(hres);
+    if ($("car_use_suggest") && !$("car_use_suggest").checked) ca.car_use_suggest = false;
+    const rz = ($("routine_zone") || {}).value; if (rz) ca.routine_zones = [rz];
+    // The car location also feeds Car use suggestions and routine places, so
+    // it's kept even with 'wait for cheap hours' off.
+    const le = ($("car_location_entity") || {}).value; if (le) ca.car_location_entity = le;
     if ($("topup_wait_cheap") && $("topup_wait_cheap").checked) {
       ca.topup_wait_cheap = true;
-      const le = $("car_location_entity").value; if (le) ca.car_location_entity = le;
       const de = $("departure_entity").value; if (de) ca.departure_entity = de;
       const dk = ($("departure_keyword").value || "").trim();
       if (de && de.startsWith("calendar.") && dk) ca.departure_keyword = dk;
@@ -1667,6 +1686,12 @@
       const fb = $("window_finish_buffer_min");
       if (fb && fb.value !== "" && Number.isFinite(Number(fb.value))) {
         ca.window_finish_buffer_min = Math.max(0, Math.min(180, Math.round(Number(fb.value))));
+      }
+      const wt = $("window_timing");
+      if (wt && wt.value) ca.window_timing = wt.value;
+      const em = $("window_edge_margin_min");
+      if (em && em.value !== "" && Number.isFinite(Number(em.value))) {
+        ca.window_edge_margin_min = Math.max(0, Math.min(30, Math.round(Number(em.value))));
       }
       Object.entries(WINDOW_CHECKS).forEach(([fid, key]) => {
         const el = $(fid); if (el) ca[key] = !!el.checked;

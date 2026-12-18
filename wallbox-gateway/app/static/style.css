@@ -907,6 +907,24 @@ html.wb-narrow .page-sessions main { grid-template-columns: 1fr; }   /* stack on
   color: var(--accent); text-decoration: none;
 }
 .asst-edit:hover { text-decoration: underline; }
+/* One-off battery balance buttons (integration balance_charge). */
+.asst-balance { display: flex; flex-wrap: wrap; align-items: center; margin: 0 0 12px; }
+.asst-balance-label { font-size: 13px; color: var(--text2); margin-right: 8px; }
+.asst-btn {
+  font: inherit; font-size: 13px; font-weight: 600; cursor: pointer;
+  padding: 5px 12px; margin: 2px 6px 2px 0; border-radius: 8px;
+  color: var(--accent); background: transparent; border: 1px solid var(--accent);
+}
+.asst-btn:hover { background: rgba(127,127,127,.08); }
+.asst-btn:disabled { opacity: .5; cursor: default; }
+.asst-btn-ghost { color: var(--text2); border-color: var(--border); }
+/* Car use (integration set_car_use): the current mode is filled in. */
+.asst-btn-on { color: var(--bg, #fff); background: var(--accent); }
+.asst-btn-on:hover { background: var(--accent); }
+.asst-caruse-until { font-size: 13px; color: var(--text2); margin: 2px 8px 2px 0; }
+.asst-caruse-until input { font: inherit; font-size: 13px; padding: 3px 6px; border-radius: 6px;
+  border: 1px solid var(--border); background: transparent; color: var(--text); }
+.asst-caruse-state { font-size: 12px; color: var(--text3); flex-basis: 100%; margin-top: 2px; }
 
 /* ---- Charging savings card ---- */
 .sv-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 12px; }

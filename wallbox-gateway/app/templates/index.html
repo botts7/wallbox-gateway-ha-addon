@@ -146,12 +146,12 @@
         <circle cx="274" cy="140" r="32" fill="var(--elevated)" stroke="var(--border)" stroke-width="1.6"/>
         <text x="274" y="136" text-anchor="middle" font-size="20">&#x1F697;</text>
         <text id="pf-car-kwh" x="274" y="156" text-anchor="middle" font-size="11" fill="var(--text)" font-weight="700">--</text>
-        <text id="pf-plugin" x="274" y="156" text-anchor="middle" font-size="10" fill="var(--accent)" font-weight="700" style="display:none">&#x1F50C; Plug in</text>
-        <text x="274" y="186" text-anchor="middle" font-size="11" fill="var(--text2)" font-weight="500">Vehicle</text>
+        <text id="pf-plugin" x="274" y="156" text-anchor="middle" font-size="10" fill="var(--accent)" font-weight="700" style="display:none">Plug in</text>
+        <text id="pf-car-label" x="274" y="186" text-anchor="middle" font-size="11" fill="var(--text2)" font-weight="500">Vehicle</text>
       </g>
     </svg>
     <div class="pf-status" id="pf-status">Connecting…</div>
-    <div class="pf-session-row"><span>Since plugged in</span><span id="pf-session">--</span></div>
+    <div class="pf-session-row"><span id="pf-session-label">Since plugged in</span><span id="pf-session">--</span></div>
     <div class="pf-session-row" id="pf-lastburst-row" hidden><span>Last charge burst</span><span id="pf-lastburst">--</span></div>
   </section>
 
@@ -308,6 +308,20 @@
       <span class="asst-badge" id="assistant-mode">Off</span>
     </div>
     <p class="asst-summary" id="assistant-summary">—</p>
+    <div class="asst-balance" id="assistant-balance" hidden>
+      <span class="asst-balance-label">Battery balance to 100%</span>
+      <button type="button" class="asst-btn" data-balance="tonight" title="Charge in your cheap window and keep going until full">Tonight</button>
+      <button type="button" class="asst-btn" data-balance="now" title="Start charging to full now">Now</button>
+      <button type="button" class="asst-btn asst-btn-ghost" data-balance="cancel">Cancel</button>
+    </div>
+    <div class="asst-balance asst-caruse" id="assistant-caruse" hidden>
+      <span class="asst-balance-label" title="Tell the assistant when your routine changes">Car use</span>
+      <button type="button" class="asst-btn" data-caruse="normal" title="Charge as configured">Normal</button>
+      <button type="button" class="asst-btn" data-caruse="home" title="Leave or working from home: lower reserve, solar does more">Home more</button>
+      <button type="button" class="asst-btn" data-caruse="away" title="Parked up: no grid charging to a target, no balance, no reminders">Away</button>
+      <label class="asst-caruse-until">until <input type="date" id="caruse-until" title="Optional: back to Normal at 3 pm that day, so the night charge is ready for the next morning"></label>
+      <span class="asst-caruse-state" id="caruse-state"></span>
+    </div>
     <a href="charge-assistant" class="asst-edit" id="assistant-edit">Set up assistant &rarr;</a>
   </section>
 
