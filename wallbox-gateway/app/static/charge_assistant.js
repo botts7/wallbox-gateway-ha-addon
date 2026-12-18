@@ -1247,6 +1247,8 @@
     $("solar_plan").value = ca.solar_plan || "off";
     if ($("critical_floor_pct")) $("critical_floor_pct").value = ca.critical_floor_pct == null ? "" : ca.critical_floor_pct;
     if ($("home_reserve_pct")) $("home_reserve_pct").value = ca.home_reserve_pct == null ? "" : ca.home_reserve_pct;
+    if ($("car_use_suggest")) $("car_use_suggest").checked = ca.car_use_suggest !== false;   // default on
+    if ($("routine_zone")) $("routine_zone").value = (Array.isArray(ca.routine_zones) && ca.routine_zones[0]) || "";
     if ($("topup_wait_cheap")) {
       $("topup_wait_cheap").checked = !!ca.topup_wait_cheap;
       $("car_location_entity").value = ca.car_location_entity || "";
@@ -1279,9 +1281,13 @@
     // commute reserve, which works without the plan).
     const hres = (($("home_reserve_pct") || {}).value || "").trim();
     if (hres !== "" && Number.isFinite(Number(hres))) ca.home_reserve_pct = Number(hres);
+    if ($("car_use_suggest") && !$("car_use_suggest").checked) ca.car_use_suggest = false;
+    const rz = ($("routine_zone") || {}).value; if (rz) ca.routine_zones = [rz];
+    // The car location also feeds Car use suggestions and routine places, so
+    // it's kept even with 'wait for cheap hours' off.
+    const le = ($("car_location_entity") || {}).value; if (le) ca.car_location_entity = le;
     if ($("topup_wait_cheap") && $("topup_wait_cheap").checked) {
       ca.topup_wait_cheap = true;
-      const le = $("car_location_entity").value; if (le) ca.car_location_entity = le;
       const de = $("departure_entity").value; if (de) ca.departure_entity = de;
       const dk = ($("departure_keyword").value || "").trim();
       if (de && de.startsWith("calendar.") && dk) ca.departure_keyword = dk;

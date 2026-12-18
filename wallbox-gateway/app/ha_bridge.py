@@ -40,6 +40,7 @@ _PICKER_DOMAINS = (
     "switch",
     "input_datetime",
     "calendar",
+    "zone",
 )
 
 _INTEGRATION_DOMAIN = "wallbox_gateway"

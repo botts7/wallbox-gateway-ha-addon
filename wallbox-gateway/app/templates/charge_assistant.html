@@ -1159,13 +1159,19 @@
         <div class="ca-input-suffix"><input type="number" id="home_reserve_pct" min="10" max="90" step="1" placeholder="30"><span>%</span></div>
         <div class="ca-hint">When you set Car use to Home more (leave, working from home), the commute reserve and the morning floor drop to this, so nights only charge what the sun won't. Set Car use on the dashboard card or with the Car use control in Home Assistant. Empty = 30%.</div>
       </div>
+      <div class="ca-field">
+        <label>Car location (optional)</label>
+        <select id="car_location_entity" data-domains="device_tracker,person,binary_sensor"></select>
+        <div class="ca-hint">The car's own tracker (GPS from the car's integration, or a binary sensor that's on at home). Teaches when the car is normally out, also while it's home but unplugged, for "wait for cheap hours" and Car use suggestions. Empty = learn from when the car is plugged in.</div>
+      </div>
+      <label class="ca-check"><input type="checkbox" id="car_use_suggest"> <span>Suggest a Car use when the routine changes: a notification with a Switch button, checked at about 10 am and 7 pm, from the car location above or from when the car is plugged in. Needs the solar plan on Preview or On (that's where the pattern is learned).</span></label>
+      <div class="ca-field">
+        <label>Routine place (optional)</label>
+        <select id="routine_zone" data-domains="zone"></select>
+        <div class="ca-hint">A Home Assistant zone the car goes to on a normal routine, such as Work. When the car's tracker (Car location above) goes there while Car use is Home more, the next check (about 10 am or 7 pm) asks whether to go back to Normal. Only the car's own tracker counts, so a partner's commute or a train trip doesn't. Not your Home zone. Add zones in Settings &gt; Areas, labels &amp; zones &gt; Zones.</div>
+      </div>
       <label class="ca-check"><input type="checkbox" id="topup_wait_cheap"> <span>Wait for cheap hours: a critical or floor top-up waits for the cheap window, unless the car is likely to be needed before it</span></label>
       <div class="ca-indent" id="topup-wait-wrap" hidden>
-        <div class="ca-field">
-          <label>Car location (optional)</label>
-          <select id="car_location_entity" data-domains="device_tracker,person,binary_sensor"></select>
-          <div class="ca-hint">Teaches when the car is normally out, also while it's home but unplugged. A tracker or person that's <code>home</code>, or a binary sensor that's on at home. Empty = learn from when the car is plugged in.</div>
-        </div>
         <div class="ca-field">
           <label>Next departure (optional)</label>
           <select id="departure_entity" data-domains="calendar,sensor,input_datetime"></select>
