@@ -6,6 +6,12 @@ Format based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Changed
+- **The Energy flow card says "Spare solar" when the car isn't charging.** The
+  number is the solar left over after the house, which is all the charger's
+  meter can see, so it can be 0 while the panels are generating. While charging
+  it still says "Solar", the solar going into the car.
+
 ## [0.59.0] - 2026-12-19
 
 Needs Wallbox Gateway integration 0.40.0 for the new settings. Update it in

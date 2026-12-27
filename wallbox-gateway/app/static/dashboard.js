@@ -486,6 +486,9 @@ function pfRender() {
   const avail = Math.max(0, sp || 0);
   const solarKw = charging ? Math.min(cp, avail) : 0;
   const gridKw = charging ? Math.max(0, cp - avail) : 0;
+  // Labelled so 0 kW doesn't read as "the panels are off": the charger only
+  // sees solar the house isn't using, never the total being generated.
+  setText('pf-solar-label', charging ? 'Solar' : 'Spare solar');
   setText('pf-solar-kwh', charging ? kw(solarKw) : kw(sp));
   setText('pf-grid-kwh', charging ? kw(gridKw) : kw(typeof h === 'number' ? Math.max(0, h / 1000) : null));
   setText('pf-car-kwh', kw(cp));                                         // live charge power
